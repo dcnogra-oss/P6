@@ -10,20 +10,26 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
 
   async onModuleInit() {
     this.pool = mysql.createPool({
-      host: process.env.DB_HOST || 'mysql-3811c144-o0ozq1-3427.k.aivencloud.com',
-      port: +(process.env.DB_PORT || 13849),
-      user: process.env.DB_USER || 'avnadmin',
-      password: process.env.DB_PASSWORD || 'UseYourAivenDBPassword',
+      host: process.env.DB_HOST,
+      port: Number(process.env.DB_PORT),
+      user: process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME || 'defaultdb',
+      ssl: { rejectUnauthorized: false },
+      connectTimeout: 10000,
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0,
     });
-    // optional: test connection
-    const conn = await this.pool.getConnection();
-    await conn.ping();
-    conn.release();
-    console.log('MySQL pool created');
+
+    try {
+      const conn = await this.pool.getConnection();
+      await conn.ping();
+      conn.release();
+      console.log('MySQL connected');
+    } catch (err) {
+      console.error('MySQL connection failed:', err);
+    }
   }
 
   async onModuleDestroy() {
